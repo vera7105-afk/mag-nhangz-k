@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Magánhangzó gyakorló</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f6ff;
+      text-align: center;
+      padding: 30px;
+      color: #222;
+    }
+    h1 {
+      color: #004aad;
+    }
+    select, button {
+      padding: 10px 15px;
+      margin: 10px;
+      font-size: 1em;
+    }
+    .word {
+      font-size: 2em;
+      margin: 20px;
+      font-weight: bold;
+    }
+    .options {
+      margin: 20px;
+    }
+    .options button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    #feedback {
+      margin-top: 20px;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Magánhangzó gyakorló</h1>
+  <p>Válaszd ki, mit szeretnél gyakorolni:</p>
+
+  <select id="mode">
+    <option value="rovid-hosszu">Rövid – hosszú</option>
+    <option value="magas-mely">Magas – mély</option>
+    <option value="ajakkerekites">Ajakkerekítéses – ajakréses</option>
+  </select>
+
+  <button onclick="startExercise()">Gyakorlat indítása</button>
+
+  <div class="word" id="word"></div>
+  <div class="options" id="options"></div>
+  <div id="feedback"></div>
+  <button onclick="nextItem()">Következő</button>
+
+  <script>
+    const vowels = {
+      rovid: ['a', 'e', 'i', 'o', 'ö', 'u', 'ü'],
+      hosszu: ['á', 'é', 'í', 'ó', 'ő', 'ú', 'ű'],
+      magas: ['e', 'é', 'i', 'í', 'ö', 'ő', 'ü', 'ű'],
+      mely: ['a', 'á', 'o', 'ó', 'u', 'ú'],
+      ajakkerek: ['o', 'ó', 'ö', 'ő', 'u', 'ú', 'ü', 'ű'],
+      ajakres: ['a', 'á', 'e', 'é', 'i', 'í']
+    };
+
+    const words = [
+      'alma', 'tér', 'híd', 'tó', 'kör', 'kulcs', 'tűz', 'szék', 'doboz', 'füzet',
+      'kép', 'ház', 'nyúl', 'bűvész', 'körte', 'bőr', 'kar', 'víz', 'tű', 'gyűrű'
+    ];
+
+    let currentWord = '';
+    let correctAnswer = '';
+    let mode = '';
+
+    function startExercise() {
+      mode = document.getElementById('mode').value;
+      nextItem();
+    }
+
+    function nextItem() {
+      currentWord = words[Math.floor(Math.random() * words.length)];
+      document.getElementById('word').textContent = currentWord;
+      document.getElementById('feedback').textContent = '';
+      makeOptions();
+    }
+
+    function makeOptions() {
+      const div = document.getElementById('options');
+      div.innerHTML = '';
+
+      let opts = [];
+      if (mode === 'rovid-hosszu') {
+        opts = ['Rövid', 'Hosszú'];
+        correctAnswer = isLongVowel(currentWord) ? 'Hosszú' : 'Rövid';
+      } else if (mode === 'magas-mely') {
+        opts = ['Magas', 'Mély'];
+        correctAnswer = isHighVowel(currentWord) ? 'Magas' : 'Mély';
+      } else if (mode === 'ajakkerekites') {
+        opts = ['Ajakkerekítéses', 'Ajakréses'];
+        correctAnswer = isRoundedVowel(currentWord) ? 'Ajakkerekítéses' : 'Ajakréses';
+      }
+
+      opts.forEach(o => {
+        const btn = document.createElement('button');
+        btn.textContent = o;
+        btn.onclick = () => checkAnswer(o);
+        div.appendChild(btn);
+      });
+    }
+
+    function getVowelsInWord(word) {
+      return Array.from(word).filter(ch => Object.values(vowels).flat().includes(ch));
+    }
+
+    function isLongVowel(word) {
+      return getVowelsInWord(word).some(v => vowels.hosszu.includes(v));
+    }
+
+    function isHighVowel(word) {
+      return getVowelsInWord(word).some(v => vowels.magas.includes(v));
+    }
+
+    function isRoundedVowel(word) {
+      return getVowelsInWord(word).some(v => vowels.ajakkerek.includes(v));
+    }
+
+    function checkAnswer(ans) {
+      const fb = document.getElementById('feedback');
+      if (ans === correctAnswer) {
+        fb.textContent = '✅ Helyes válasz!';
+        fb.style.color = 'green';
+      } else {
+        fb.textContent = `❌ Nem helyes. A helyes válasz: "${correctAnswer}".`;
+        fb.style.color = 'red';
+      }
+    }
+  </script>
+</body>
+</html>
